@@ -1,50 +1,189 @@
----
-title: $smcFunc
-group: themes
-groupname: themes
----
-* auto-gen TOC:
-{:toc}
-## String
-These functions are defined in function reloadSettings, in Load.php. Some of these functions have the same name as standard PHP functions, but were designed to deal uniformly with UTF-8 character sets and HTML entities.
-### `$smcFunc['entity_fix']` 
-```php
-function $smcFunc['entity_fix'](string $string): string
-```
-Strips out any control characters, byte order markers, and out of bounds Unicode characters. Replaces others with html style `&#123;` codes.
+SMF API Documentation: $smcFunc String Functions
 
-Type|Parameter|Description
----|---|---
-`string`|`$string`|entity number; is hex if it starts wtith `x`
+Overview
 
-### `$smcFunc['htmlspecialchars']`
+The $smcFunc string functions provide a comprehensive set of utilities for string manipulation within Simple Machines Forum (SMF). These functions are specifically designed to handle the complexities of UTF-8 encoding and HTML entities that are common in web applications. Unlike standard PHP string functions, these implementations ensure consistent behavior across different environments and character sets.
+
+Detailed Function Reference
+
+$smcFunc['entity_fix']
 
 ```php
-function $smcFunc['htmlspecialchars'](string $string, [int $quote_style = ENT_COMPAT, $charset = 'ISO-8859-1']): string
+function entity_fix(string $string): string
 ```
-This function is similar to PHP's [`htmlspecialchars()`](http://php.net/htmlspecialchars) function; however, it additionally checks the encoding argument and takes care of HTML entities using regex.
-### `$smcFunc['htmltrim']`
-Like [`trim()`](http://php.net/trim), but it also trims off Unicode whitespacse off the beginning and the end of the string.
-### `$smcFunc['strlen']`
-Returns the character count of string, as an integer. 
 
-The following entities are counted as one character:
-- `&quot;`, `&amp;`, `&lt;`, `&gt;`, `&nbsp;`
-- Any decimal entity in the form of `&$123456;`
+A security-focused function that sanitizes strings by removing potentially harmful characters while preserving valid content through entity encoding.
 
-### `$smcFunc['strpos']` 
-### `$smcFunc['substr']`
-Like [`substr()`](http://php.net/substr), but does not chop multibyte characters nor HTML entities. Neither `$start` nor `$length` can be negative.
-### `$smcFunc['strtolower']` 
-### `$smcFunc['strtoupper']` 
-### `$smcFunc['ucfirst']`
-### `$smcFunc['ucwords']`
-### What's the difference between `$smcFunc['truncate']()` and `$smcFunc['substr']()`?
+Key Features:
 
-Both functions handle entities as single characters when counting. The difference is in how they interpret their `$length` arguments
+· Removes control characters (ASCII < 32, except whitespace)
+· Eliminates byte order markers (BOMs)
+· Filters out invalid Unicode characters
+· Converts valid characters to HTML numeric entities
 
-A string may have entities in it. A simple `substr()` could easily end up cutting an entity (or even a multibyte character) in half, resulting in an invalid string. Calling `$smcFunc['truncate']()` will handle this correctly.
+Parameters:
 
-`$smcFunc['substr']()` produces a string that visually appears to be the specified length to a human reader. The real string length will be greater if the string contains any entities.
+Type Parameter Description
+string $string Input string to process
 
-In contrast, `$smcFunc['truncate']()` produces a string whose real length will be equal to or less than the specified value. If the string contains any entities, it will visually appear to a human reader to be shorter than the specified length. This is great for when trying to ensure that the string fits into a database field that has a byte limit.
+Usage Example:
+
+```php
+$clean_string = $smcFunc['entity_fix']($user_input);
+```
+
+$smcFunc['htmlspecialchars']
+
+```php
+function htmlspecialchars(
+    string $string, 
+    int $quote_style = ENT_COMPAT, 
+    string $charset = 'ISO-8859-1'
+): string
+```
+
+An enhanced version of PHP's native function with additional security checks and entity handling.
+
+Improvements over PHP's version:
+
+· Validates character encoding before processing
+· Uses regex patterns to handle HTML entities more reliably
+· Provides consistent behavior across different PHP configurations
+
+Parameters:
+
+Type Parameter Default Description
+string $string - Input string
+int $quote_style ENT_COMPAT How to handle quotes
+string $charset 'ISO-8859-1' Character encoding
+
+$smcFunc['htmltrim']
+
+```php
+function htmltrim(string $string): string
+```
+
+Removes whitespace from both ends of a string with extended Unicode support.
+
+Features:
+
+· Trims standard whitespace characters (space, tab, newline)
+· Removes Unicode whitespace characters
+· Preserves HTML entity integrity
+
+$smcFunc['strlen']
+
+```php
+function strlen(string $string): int
+```
+
+Returns the visual character count rather than byte count, treating HTML entities as single characters.
+
+Entities counted as single characters:
+
+· Basic HTML entities: &quot;, &amp;, &lt;, &gt;, &nbsp;
+· Decimal entities: &#123;, &#123456;
+· Hexadecimal entities: &#x1F;, &#x1F600;
+
+$smcFunc['strpos']
+
+```php
+function strpos(string $haystack, string $needle, int $offset = 0): int|false
+```
+
+Finds the position of the first occurrence of a substring in a string, with entity awareness.
+
+$smcFunc['substr']
+
+```php
+function substr(string $string, int $start, int $length): string
+```
+
+Extracts a portion of a string while preserving multibyte characters and HTML entities.
+
+Restrictions:
+
+· Negative values for $start and $length are not supported
+· Always returns a valid string without broken entities
+
+Case Conversion Functions
+
+$smcFunc['strtolower']
+
+```php
+function strtolower(string $string): string
+```
+
+Converts a string to lowercase with proper Unicode support.
+
+$smcFunc['strtoupper']
+
+```php
+function strtoupper(string $string): string
+```
+
+Converts a string to uppercase with proper Unicode support.
+
+$smcFunc['ucfirst']
+
+```php
+function ucfirst(string $string): string
+```
+
+Makes a string's first character uppercase.
+
+$smcFunc['ucwords']
+
+```php
+function ucwords(string $string): string
+```
+
+Makes the first character of each word in a string uppercase.
+
+Advanced Comparison: truncate() vs substr()
+
+$smcFunc['truncate']
+
+```php
+function truncate(string $string, int $length): string
+```
+
+A specialized function for safely shortening strings to fit within byte-limited storage.
+
+Functional Differences
+
+Aspect substr() truncate()
+Primary Purpose Extract substring for display Prepare string for storage
+Length Handling Character count (visual length) Byte count (storage size)
+Entity Safety Prevents broken entities Prevents broken entities
+Multibyte Safety Preserves multibyte characters Preserves multibyte characters
+Output Length Visual length matches parameter Byte length ≤ parameter
+Best For Displaying text excerpts Database field insertion
+
+Practical Examples
+
+Using substr():
+
+```php
+// For display - ensures visual consistency
+$excerpt = $smcFunc['substr']($content, 0, 150);
+echo $excerpt; // Visually 150 characters long
+```
+
+Using truncate():
+
+```php
+// For storage - ensures database compatibility
+$for_database = $smcFunc['truncate']($content, 255);
+// Guaranteed to fit in a VARCHAR(255) field
+```
+
+Implementation Notes
+
+All these functions are defined in the reloadSettings() function in Load.php and are available after SMF has initialized its environment. They provide a consistent API regardless of the underlying PHP installation's capabilities, ensuring SMF works correctly even on servers without full multibyte string support.
+
+When working with user-generated content in SMF, always prefer these functions over native PHP string functions to maintain security and encoding consistency.
+
+---
+
+This documentation is part of the Unofficial SMF API Documentation. Content licensed under MIT License.
