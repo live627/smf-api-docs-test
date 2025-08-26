@@ -1,105 +1,92 @@
----
-layout: default
-group: func
-navtitle: Admin.php
-title: ./Sources/Admin.php
-count: 9
----
-* auto-gen TOC:
-{:toc}
-### AdminMain
+Admin.php Function Documentation
+
+AdminMain
 
 ```php
 function AdminMain(): void
 ```
-The main admin handling function.<br>
-It initialises all the basic context required for the admin center.<br>
-It passes execution onto the relevant admin section.<br>
-If the passed section is not found it shows the admin home page.
 
+The main admin handling function that initializes basic context for the admin center and routes execution to relevant admin sections. Falls back to showing the admin home page if no valid section is specified.
 
-
-### AdminHome
+AdminHome
 
 ```php
 function AdminHome(): void
 ```
-The main administration section.
 
-It prepares all the data necessary for the administration front page.
-It uses the Admin template along with the admin sub template.
-It requires the moderate_forum, manage_membergroups, manage_bans,
- admin_forum, manage_permissions, manage_attachments, manage_smileys,
- manage_boards, edit_news, or send_mail permission.
- It uses the index administrative area.
- It can be found by going to ?action=admin.
+Main administration section that prepares data for the administration front page. Requires one of the following permissions:
 
-### DisplayAdminFile
+· moderate_forum
+· manage_membergroups
+· manage_bans
+· admin_forum
+· manage_permissions
+· manage_attachments
+· manage_smileys
+· manage_boards
+· edit_news
+· send_mail
+
+DisplayAdminFile
 
 ```php
 function DisplayAdminFile(): void
 ```
-Get one of the admin information files from Simple Machines.
 
+Retrieves admin information files from Simple Machines' resources.
 
-
-### AdminSearch
+AdminSearch
 
 ```php
 function AdminSearch(): void
 ```
-This function allocates out all the search stuff.
 
+Coordinates and distributes search-related functionality within the admin panel.
 
-
-### AdminSearchInternal
+AdminSearchInternal
 
 ```php
 function AdminSearchInternal(): void
 ```
-A complicated but relatively quick internal search.
 
+Performs complex but efficient internal searches within the administration system.
 
+Integration Hooks:
 
-Integration hooks
-: integrate_admin_search
+· integrate_admin_search
 
-### AdminSearchMember
+AdminSearchMember
 
 ```php
 function AdminSearchMember(): void
 ```
-All this does is pass through to manage members.
 
-{@see \ViewMembers()}
+Redirects to member management functionality. This function acts as a pass-through to ViewMembers().
 
-### AdminSearchOM
+AdminSearchOM
 
 ```php
 function AdminSearchOM(): void
 ```
-This file allows the user to search the SM online manual for a little of help.
 
+Provides interface for searching Simple Machines' online documentation and help resources.
 
-
-### AdminLogs
+AdminLogs
 
 ```php
 function AdminLogs(): void
 ```
-This function decides which log to load.
 
+Handles log management by determining which specific log to load and display.
 
+Integration Hooks:
 
-Integration hooks
-: integrate_manage_logs
+· integrate_manage_logs
 
-### AdminEndSession
+AdminEndSession
 
 ```php
 function AdminEndSession(): void
 ```
-This ends a admin session, requiring authentication to access the ACP again.
 
-
-
+Terminates admin sessions, requiring re-authentication for subsequent access to the Admin Control Panel (ACP).
